@@ -1,0 +1,359 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---------------- Packages ----------------
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\setstretch{1.15}
+
+% ---------------- Title ----------------
+\title{\textbf{Siamese Network for Similarity Learning on Omniglot, LFW, and CIFAR-10}}
+\author{Ezz Eldin Saraya}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report presents the implementation and evaluation of a Siamese Network for similarity learning on three benchmark datasets: Omniglot, Labeled Faces in the Wild (LFW), and CIFAR-10. The objective is to train a neural network that can determine whether two images are similar or different using a shared-weight architecture and Euclidean distance. The model was trained and evaluated separately on each dataset, and the results were compared to analyze performance across handwriting recognition, face verification, and object similarity classification tasks.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ---------------- Introduction ----------------
+\section{Introduction}
+
+Similarity learning is an important machine learning task where the goal is not only to classify individual samples, but also to determine whether two samples are similar or different. This type of learning is useful in many real-world applications such as face verification, signature verification, one-shot learning, image retrieval, and object comparison.
+
+A Siamese Network is a neural network architecture designed for similarity learning. It consists of two identical branches that share the same weights. Each branch receives one input image and produces an embedding vector. The distance between the two embedding vectors is then used to decide whether the two images are similar.
+
+In this project, a Siamese Network was implemented using PyTorch and evaluated on three datasets:
+
+\begin{itemize}
+    \item \textbf{Omniglot}: handwritten character similarity and one-shot learning.
+    \item \textbf{LFW}: face verification and recognition.
+    \item \textbf{CIFAR-10}: object image similarity.
+\end{itemize}
+
+The main goal is to compare the performance of the same Siamese Network architecture across different types of similarity-learning tasks.
+
+% ---------------- Architecture ----------------
+\section{Siamese Network Architecture}
+
+The implemented Siamese Network contains two identical convolutional neural network branches. Both branches use the same CNN encoder, meaning that the model parameters are shared between the two inputs. This weight sharing is the main idea behind Siamese Networks.
+
+Each image pair is processed as follows:
+
+\begin{enumerate}
+    \item The first image is passed through the CNN encoder to produce the first embedding.
+    \item The second image is passed through the same CNN encoder to produce the second embedding.
+    \item The Euclidean distance between the two embeddings is calculated.
+    \item A contrastive loss function is used to train the model.
+\end{enumerate}
+
+The CNN encoder consists of convolutional layers, batch normalization, ReLU activations, max pooling, adaptive average pooling, and a final fully connected layer. The output of the encoder is a 128-dimensional normalized embedding vector.
+
+\subsection{Distance Metric}
+
+The similarity between two images was measured using Euclidean distance:
+
+\[
+d(x_1, x_2) = \left\| f(x_1) - f(x_2) \right\|_2
+\]
+
+where \(f(x_1)\) and \(f(x_2)\) are the embedding vectors produced by the shared CNN encoder.
+
+A smaller distance means that the two images are more similar. A larger distance means that the two images are more different.
+
+\subsection{Contrastive Loss}
+
+The model was trained using contrastive loss. For a similar pair, the model is trained to reduce the distance between the embeddings. For a different pair, the model is trained to increase the distance between the embeddings up to a margin.
+
+The contrastive loss is defined as:
+
+\[
+L = y d^2 + (1-y) \max(m-d, 0)^2
+\]
+
+where:
+\begin{itemize}
+    \item \(y = 1\) for similar pairs.
+    \item \(y = 0\) for different pairs.
+    \item \(d\) is the Euclidean distance.
+    \item \(m\) is the margin.
+\end{itemize}
+
+% ---------------- Dataset Descriptions ----------------
+\section{Dataset Descriptions}
+
+\subsection{Omniglot Dataset}
+
+Omniglot is a benchmark dataset commonly used for one-shot learning and handwritten character recognition. It contains handwritten characters from many alphabets. In this project, Omniglot was converted into a similarity-learning task by creating image pairs.
+
+Positive pairs were created by selecting two images from the same character class. Negative pairs were created by selecting two images from different character classes. Since handwritten characters from the same class usually have clear visual similarity, Omniglot is a suitable dataset for Siamese Networks.
+
+\subsection{Labeled Faces in the Wild Dataset}
+
+Labeled Faces in the Wild (LFW) is a dataset used for face verification. The task is to determine whether two face images belong to the same person or to different people.
+
+In this project, the Kaggle version of the LFW dataset was used. Positive pairs were taken from the matching-pairs files, while negative pairs were taken from the mismatch-pairs files. Some missing image pairs were skipped during preprocessing.
+
+LFW is more challenging than Omniglot because face images can vary due to lighting, facial expression, pose, age, and image quality.
+
+\subsection{CIFAR-10 Dataset}
+
+CIFAR-10 is a benchmark image classification dataset containing 10 object classes. In this project, it was converted into an image similarity task.
+
+Positive pairs were created by selecting two images from the same object class. Negative pairs were created by selecting two images from different object classes.
+
+CIFAR-10 is challenging for similarity learning because images from the same class can look very different due to background, viewpoint, color, and object shape variation.
+
+% ---------------- Experimental Setup ----------------
+\section{Experimental Setup}
+
+The model was implemented using PyTorch. Each dataset was trained and evaluated using an individual script, while the Siamese Network model, loss function, training loop, and evaluation function were kept in a shared file.
+
+\subsection{Implementation Files}
+
+\begin{table}[H]
+\centering
+\caption{Source code structure}
+\begin{tabular}{ll}
+\toprule
+\textbf{File} & \textbf{Purpose} \\
+\midrule
+\texttt{common\_siamese.py} & Shared Siamese model, contrastive loss, training, and evaluation \\
+\texttt{train\_omniglot.py} & Training and evaluation script for Omniglot \\
+\texttt{train\_cifar10.py} & Training and evaluation script for CIFAR-10 \\
+\texttt{train\_lfw\_kaggle.py} & Training and evaluation script for LFW \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hyperparameters}
+
+\begin{table}[H]
+\centering
+\caption{Experimental hyperparameters}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Image size & \(64 \times 64\) \\
+Embedding dimension & 128 \\
+Optimizer & Adam \\
+Learning rate & 0.001 \\
+Loss function & Contrastive loss \\
+Distance metric & Euclidean distance \\
+Margin & 1.0 \\
+Similarity threshold & 0.5 \\
+Epochs & 10 \\
+Batch size for Omniglot & 64 \\
+Batch size for CIFAR-10 & 64 \\
+Batch size for LFW & 32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Metrics}
+
+The model was evaluated using the following metrics:
+
+\begin{itemize}
+    \item \textbf{Training loss}: loss calculated during training.
+    \item \textbf{Testing loss}: loss calculated on the test set.
+    \item \textbf{Accuracy}: percentage of correctly classified pairs.
+    \item \textbf{Precision}: percentage of predicted similar pairs that are actually similar.
+    \item \textbf{Recall}: percentage of actual similar pairs correctly detected by the model.
+\end{itemize}
+
+% ---------------- Results ----------------
+\section{Results and Analysis}
+
+\subsection{Final Results}
+
+Table~\ref{tab:final-results} shows the final results obtained after 10 training epochs.
+
+\begin{table}[H]
+\centering
+\caption{Final results after 10 epochs}
+\label{tab:final-results}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Dataset} & \textbf{Train Loss} & \textbf{Test Loss} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} \\
+\midrule
+Omniglot & 0.0521 & 0.0745 & 93.32\% & 95.30\% & 90.87\% \\
+CIFAR-10 & 0.1735 & 0.1708 & 74.84\% & 71.67\% & 82.62\% \\
+LFW & 0.1744 & 0.2038 & 68.40\% & 68.40\% & 68.40\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Best Accuracy Comparison}
+
+Table~\ref{tab:best-results} shows the best accuracy achieved by each dataset during training.
+
+\begin{table}[H]
+\centering
+\caption{Best accuracy achieved during training}
+\label{tab:best-results}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Dataset} & \textbf{Best Epoch} & \textbf{Best Accuracy} \\
+\midrule
+Omniglot & 7 & 94.54\% \\
+CIFAR-10 & 10 & 74.84\% \\
+LFW & 10 & 68.40\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Accuracy Comparison Graph}
+
+Figure~\ref{fig:comparison} shows a comparison of the accuracy curves for the three datasets.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{siamese_accuracy_comparison.png}
+\caption{Accuracy comparison between Omniglot, CIFAR-10, and LFW}
+\label{fig:comparison}
+\end{figure}
+
+\subsection{Individual Dataset Accuracy Graphs}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{omniglot_accuracy_plot.png}
+\caption{Omniglot Siamese Network accuracy}
+\label{fig:omniglot}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{cifar10_accuracy_plot.png}
+\caption{CIFAR-10 Siamese Network accuracy}
+\label{fig:cifar}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{lfw_accuracy_plot.png}
+\caption{LFW Siamese Network accuracy}
+\label{fig:lfw}
+\end{figure}
+
+\subsection{Per-Epoch Results}
+
+\begin{longtable}{lcccccc}
+\caption{Per-epoch experimental results} \\
+\toprule
+\textbf{Dataset} & \textbf{Epoch} & \textbf{Train Loss} & \textbf{Test Loss} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Dataset} & \textbf{Epoch} & \textbf{Train Loss} & \textbf{Test Loss} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} \\
+\midrule
+\endhead
+
+Omniglot & 1 & 0.1000 & 0.1083 & 87.92\% & 84.87\% & 92.33\% \\
+Omniglot & 2 & 0.0808 & 0.0892 & 92.20\% & 90.95\% & 93.65\% \\
+Omniglot & 3 & 0.0689 & 0.0791 & 93.48\% & 93.32\% & 93.55\% \\
+Omniglot & 4 & 0.0615 & 0.0855 & 92.00\% & 90.99\% & 93.44\% \\
+Omniglot & 5 & 0.0608 & 0.0830 & 92.72\% & 95.06\% & 90.34\% \\
+Omniglot & 6 & 0.0580 & 0.0775 & 93.56\% & 93.73\% & 93.65\% \\
+Omniglot & 7 & 0.0560 & 0.0731 & 94.54\% & 95.34\% & 93.88\% \\
+Omniglot & 8 & 0.0555 & 0.0783 & 93.22\% & 93.32\% & 93.21\% \\
+Omniglot & 9 & 0.0540 & 0.0782 & 93.88\% & 93.32\% & 94.58\% \\
+Omniglot & 10 & 0.0521 & 0.0745 & 93.32\% & 95.30\% & 90.87\% \\
+\midrule
+CIFAR-10 & 1 & 0.2267 & 0.2180 & 65.02\% & 62.94\% & 73.80\% \\
+CIFAR-10 & 2 & 0.2111 & 0.2168 & 66.10\% & 61.14\% & 85.55\% \\
+CIFAR-10 & 3 & 0.2018 & 0.1971 & 68.74\% & 67.22\% & 72.65\% \\
+CIFAR-10 & 4 & 0.1960 & 0.1933 & 69.72\% & 66.83\% & 76.24\% \\
+CIFAR-10 & 5 & 0.1913 & 0.1871 & 71.14\% & 68.14\% & 78.90\% \\
+CIFAR-10 & 6 & 0.1871 & 0.1811 & 71.96\% & 70.20\% & 76.11\% \\
+CIFAR-10 & 7 & 0.1847 & 0.1786 & 73.04\% & 70.58\% & 80.97\% \\
+CIFAR-10 & 8 & 0.1755 & 0.1795 & 73.42\% & 69.76\% & 82.04\% \\
+CIFAR-10 & 9 & 0.1767 & 0.1832 & 71.98\% & 68.90\% & 77.41\% \\
+CIFAR-10 & 10 & 0.1735 & 0.1708 & 74.84\% & 71.67\% & 82.62\% \\
+\midrule
+LFW & 1 & 0.2507 & 0.2607 & 54.30\% & 52.86\% & 79.40\% \\
+LFW & 2 & 0.2390 & 0.2297 & 61.50\% & 60.91\% & 64.20\% \\
+LFW & 3 & 0.2283 & 0.2365 & 62.20\% & 59.87\% & 74.00\% \\
+LFW & 4 & 0.2170 & 0.2304 & 61.70\% & 59.04\% & 76.40\% \\
+LFW & 5 & 0.2119 & 0.2258 & 62.90\% & 63.03\% & 62.40\% \\
+LFW & 6 & 0.1967 & 0.2186 & 65.40\% & 64.21\% & 69.60\% \\
+LFW & 7 & 0.1916 & 0.2221 & 62.90\% & 60.09\% & 76.80\% \\
+LFW & 8 & 0.1810 & 0.2240 & 64.40\% & 64.69\% & 63.40\% \\
+LFW & 9 & 0.1789 & 0.2154 & 65.30\% & 64.74\% & 67.20\% \\
+LFW & 10 & 0.1744 & 0.2038 & 68.40\% & 68.40\% & 68.40\% \\
+\bottomrule
+\end{longtable}
+
+\subsection{Analysis}
+
+The best overall performance was achieved on Omniglot, where the model reached a best accuracy of 94.54\% at epoch 7 and a final accuracy of 93.32\% at epoch 10. This result shows that Siamese Networks are highly suitable for handwritten character similarity tasks. Omniglot contains character images that are visually structured, and samples from the same class usually share strong shape similarity.
+
+CIFAR-10 achieved a final accuracy of 74.84\%. The accuracy improved gradually across training, showing that the network learned useful object embeddings. However, CIFAR-10 was more difficult than Omniglot because natural object images contain large variations in background, viewpoint, color, and shape. Two images from the same class may still look very different, which makes similarity learning more challenging.
+
+LFW achieved the lowest final accuracy, 68.40\%. This is expected because face verification is a difficult task. The same person may appear with different lighting, pose, facial expression, image quality, and age differences. In addition, the Kaggle version of LFW required manual preparation, and some missing image pairs had to be skipped.
+
+% ---------------- Challenges and Observations ----------------
+\section{Challenges and Observations}
+
+Several challenges were observed during the implementation and experimentation:
+
+\begin{itemize}
+    \item \textbf{Dataset preparation}: Omniglot and CIFAR-10 were easier to load using Torchvision, while LFW required manual downloading and restructuring.
+    \item \textbf{Missing LFW images}: Some pairs in the LFW CSV files pointed to missing images. These pairs had to be skipped to avoid runtime errors.
+    \item \textbf{Pair generation}: CIFAR-10 and Omniglot are classification datasets, so they had to be converted into similarity-learning datasets by creating positive and negative pairs.
+    \item \textbf{Threshold selection}: The final accuracy depends on the similarity threshold used to classify pairs as similar or different.
+    \item \textbf{Training on CPU}: Training was slower because the experiments were run on CPU.
+    \item \textbf{Dataset difficulty}: Omniglot was easier for similarity learning, while LFW and CIFAR-10 were harder because of larger visual variation.
+\end{itemize}
+
+The main observation is that the Siamese Network performed better when images from the same class had clear visual similarity. This explains why Omniglot achieved the highest accuracy. On the other hand, LFW and CIFAR-10 contain more visual variation, which made the similarity-learning task more difficult.
+
+% ---------------- Conclusion ----------------
+\section{Conclusion}
+
+This project implemented and evaluated a Siamese Network for similarity learning on three datasets: Omniglot, LFW, and CIFAR-10. The model used a shared CNN encoder, Euclidean distance, and contrastive loss to learn image embeddings.
+
+The experimental results showed that the model performed best on Omniglot, followed by CIFAR-10 and then LFW. Omniglot achieved the highest accuracy because handwritten characters from the same class have strong visual similarity. CIFAR-10 was more challenging due to object variation, while LFW was the most difficult due to pose, lighting, expression, and image quality differences.
+
+Overall, the results demonstrate that Siamese Networks are effective for similarity learning, but their performance depends strongly on the type and difficulty of the dataset.
+
+% ---------------- References ----------------
+\section{References}
+
+\begin{enumerate}
+    \item Bromley, J., Guyon, I., LeCun, Y., Sackinger, E., and Shah, R. \textit{Signature Verification using a Siamese Time Delay Neural Network}. Advances in Neural Information Processing Systems, 1993.
+    \item Koch, G., Zemel, R., and Salakhutdinov, R. \textit{Siamese Neural Networks for One-shot Image Recognition}. ICML Deep Learning Workshop, 2015.
+    \item Lake, B. M., Salakhutdinov, R., and Tenenbaum, J. B. \textit{Human-level concept learning through probabilistic program induction}. Science, 2015.
+    \item Huang, G. B., Ramesh, M., Berg, T., and Learned-Miller, E. \textit{Labeled Faces in the Wild: A Database for Studying Face Recognition in Unconstrained Environments}. University of Massachusetts, Amherst, 2007.
+    \item Krizhevsky, A. \textit{Learning Multiple Layers of Features from Tiny Images}. Technical Report, 2009.
+    \item PyTorch Documentation: \url{https://pytorch.org/docs/stable/index.html}
+    \item Torchvision Datasets Documentation: \url{https://pytorch.org/vision/stable/datasets.html}
+\end{enumerate}
+
+\end{document}
