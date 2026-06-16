@@ -21,13 +21,13 @@ pip install -r requirements.txt
 ## Run Omniglot
 
 ```bash
-python train_omniglot.py --epochs 5 --batch-size 64
+python train_omniglot.py --epochs 10 --batch-size 64
 ```
 
 ## Run CIFAR-10
 
 ```bash
-python train_cifar10.py --epochs 5 --batch-size 64
+python train_cifar10.py --epochs 10 --batch-size 64
 ```
 
 ## Run LFW Kaggle
@@ -47,7 +47,7 @@ data/
 Then run:
 
 ```bash
-python train_lfw_kaggle.py --epochs 5 --batch-size 32
+python train_lfw_kaggle.py --epochs 10 --batch-size 32
 ```
 
 ## Output files
@@ -65,10 +65,3 @@ outputs/lfw_results.csv
 outputs/lfw_accuracy_plot.png
 ```
 
-The script also saves the best model:
-
-```text
-outputs/best_omniglot.pt
-outputs/best_cifar10.pt
-outputs/best_lfw.pt
-```
